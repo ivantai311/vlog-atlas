@@ -1,0 +1,44 @@
+{
+  "videos": [
+    {
+      "id": "v001",
+      "videoId": "M7lc1UVf-VE",
+      "title": "東京自由行 Day 1 — 淺草寺與晴空塔",
+      "date": "2025-03-15",
+      "location": { "name": "淺草寺", "city": "東京", "country": "日本", "lat": 35.7148, "lng": 139.7967 },
+      "tags": ["日本", "東京"]
+    },
+    {
+      "id": "v002",
+      "videoId": "aqz-KE-bpKQ",
+      "title": "京都清水寺紅葉之旅",
+      "date": "2025-03-16",
+      "location": { "name": "清水寺", "city": "京都", "country": "日本", "lat": 34.9949, "lng": 135.7850 },
+      "tags": ["日本", "京都", "紅葉"]
+    },
+    {
+      "id": "v003",
+      "videoId": "kXYiU_JCYtU",
+      "title": "台北九份老街散策",
+      "date": "2025-05-01",
+      "location": { "name": "九份老街", "city": "新北", "country": "台灣", "lat": 25.1097, "lng": 121.8447 },
+      "tags": ["台灣", "九份"]
+    },
+    {
+      "id": "v004",
+      "videoId": "eY52Zsg-KVI",
+      "title": "巴黎鐵塔下的早晨",
+      "date": "2025-06-02",
+      "location": { "name": "艾菲爾鐵塔", "city": "巴黎", "country": "法國", "lat": 48.8584, "lng": 2.2945 },
+      "tags": ["法國", "巴黎"]
+    },
+    {
+      "id": "v005",
+      "videoId": "L_jWHffIx5E",
+      "title": "紐約中央公園日落",
+      "date": "2025-07-20",
+      "location": { "name": "中央公園", "city": "紐約", "country": "美國", "lat": 40.7829, "lng": -73.9654 },
+      "tags": ["美國", "紐約"]
+    }
+  ]
+}

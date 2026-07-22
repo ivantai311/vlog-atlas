@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>旅行日誌 · Vlog Atlas</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #1B2A3D;
+    --ink-2: #223449;
+    --paper: #EDE6D6;
+    --paper-2: #E2D9C4;
+    --brass: #B8863E;
+    --stamp-red: #A63D40;
+    --line: rgba(27,42,61,0.18);
+    --text: #22201B;
+    --text-soft: #5b5648;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--paper);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(27,42,61,0.06) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    background: var(--ink);
+    color: var(--paper);
+    padding: 28px 32px 24px;
+    position: relative;
+    border-bottom: 4px solid var(--brass);
+  }
+  header .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-bottom: 6px;
+  }
+  header h1{
+    font-family:'Fraunces', serif;
+    font-weight: 700;
+    font-size: clamp(28px, 4vw, 42px);
+    margin: 0 0 4px;
+    letter-spacing: 0.01em;
+  }
+  header p{
+    margin: 0;
+    color: rgba(237,230,214,0.7);
+    font-size: 14px;
+  }
+
+  /* ---------- Controls ---------- */
+  .controls{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 18px 32px;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  .toggle{
+    display:inline-flex;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .toggle button{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    border: none;
+    background: transparent;
+    color: var(--text-soft);
+    padding: 9px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .toggle button.active{
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .search-wrap{
+    display:flex;
+    gap: 10px;
+    align-items:center;
+  }
+  .search-wrap input, .search-wrap select{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size: 13.5px;
+    padding: 9px 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+  }
+  .search-wrap input{ min-width: 200px; }
+
+  main{ max-width: 1180px; margin: 0 auto; padding: 0 32px 60px; }
+
+  /* ---------- Table View ---------- */
+  #tableView{ display:none; }
+  .log-list{ display:flex; flex-direction:column; }
+  .log-row{
+    display:grid;
+    grid-template-columns: 130px 1fr auto;
+    gap: 20px;
+    align-items:center;
+    padding: 16px 6px;
+    border-bottom: 1px solid var(--line);
+    cursor:pointer;
+    text-decoration:none;
+    color: inherit;
+  }
+  .log-row:hover .log-title{ color: var(--stamp-red); }
+  .log-row:hover .thumb{ transform: rotate(-1.5deg); }
+  .thumb{
+    width: 130px;
+    height: 78px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 3px solid #fff;
+    box-shadow: 0 3px 8px rgba(27,42,61,0.25);
+    transition: transform 0.2s ease;
+  }
+  .log-main .eyebrow-row{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    color: var(--text-soft);
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .log-main .eyebrow-row .sep{ margin: 0 6px; color: var(--brass); }
+  .log-title{
+    font-family:'Fraunces', serif;
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--ink);
+    transition: color 0.15s ease;
+  }
+  .tag-pill{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink);
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* ---------- Map View ---------- */
+  #mapView{ display:none; }
+  #map{
+    width: 100%;
+    height: 560px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    box-shadow: 0 4px 18px rgba(27,42,61,0.15);
+  }
+  .stamp-marker{
+    width: 30px; height: 30px;
+    background: var(--stamp-red);
+    border: 3px solid var(--paper);
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .stamp-marker::after{
+    content:'';
+    width: 8px; height: 8px;
+    background: var(--paper);
+    border-radius: 50%;
+  }
+  .stamp-marker.cluster{
+    background: var(--brass);
+  }
+
+  /* Postcard popup */
+  .leaflet-popup-content-wrapper{
+    background: #fff;
+    border-radius: 6px;
+    padding: 0;
+    box-shadow: 0 8px 24px rgba(27,42,61,0.3);
+  }
+  .leaflet-popup-content{ margin: 0; width: 240px !important; }
+  .postcard{ padding: 10px; }
+  .postcard img{
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+    border-radius: 3px;
+    display:block;
+  }
+  .postcard .pc-eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    color: var(--stamp-red);
+    letter-spacing: 0.05em;
+    margin: 8px 0 2px;
+  }
+  .postcard .pc-title{
+    font-family:'Fraunces', serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--ink);
+    margin: 0 0 6px;
+    line-height: 1.3;
+  }
+  .postcard a.pc-link{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px solid var(--brass);
+    padding-bottom: 1px;
+  }
+
+  .empty-state{
+    text-align:center;
+    padding: 60px 20px;
+    color: var(--text-soft);
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 13px;
+  }
+
+  @media (max-width: 560px){
+    .log-row{ grid-template-columns: 96px 1fr; }
+    .log-row .tag-pill{ display:none; }
+    .thumb{ width: 96px; height: 60px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Field Log &nbsp;/&nbsp; No. 001–999</div>
+  <h1>旅行日誌 Vlog Atlas</h1>
+  <p>每一站的日期、地點與畫面，收錄成一本走過的地圖。</p>
+</header>
+
+<div class="controls">
+  <div class="toggle">
+    <button id="btnTable" class="active">表列 Log</button>
+    <button id="btnMap">地圖 Atlas</button>
+  </div>
+  <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="搜尋地點或標題…" />
+    <select id="sortSelect">
+      <option value="date-desc">日期（新→舊）</option>
+      <option value="date-asc">日期（舊→新）</option>
+      <option value="location">地點 A→Z</option>
+    </select>
+  </div>
+</div>
+
+<main>
+  <div id="tableView">
+    <div class="log-list" id="logList"></div>
+    <div class="empty-state" id="emptyState" style="display:none;">— 沒有符合的紀錄 —</div>
+  </div>
+  <div id="mapView">
+    <div id="map"></div>
+  </div>
+  <div class="empty-state" id="loadError" style="display:none;">
+    — 無法載入 data.json，請確認此檔案與 index.html 放在同一資料夾，並以本機伺服器或部署後開啟（直接雙擊開啟檔案時瀏覽器會封鎖本機檔案讀取）—
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ---------------------------------------------------------
+   資料集：從 data.json 載入（新增影片時只需編輯該檔，
+   或用 admin.html 產生新的 data.json 取代舊檔）
+--------------------------------------------------------- */
+let videos = [];
+
+async function loadData(){
+  try{
+    const res = await fetch('./data.json', { cache: 'no-store' });
+    if(!res.ok) throw new Error('fetch failed');
+    const json = await res.json();
+    videos = json.videos || [];
+    renderTable();
+    if(mapInitialized) renderMarkers();
+  }catch(err){
+    document.getElementById('loadError').style.display = 'block';
+    console.error('讀取 data.json 失敗：', err);
+  }
+}
+
+/* ---------------------------------------------------------
+   工具函式
+--------------------------------------------------------- */
+function thumbUrl(videoId){
+  return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+}
+function ytUrl(videoId){
+  return `https://www.youtube.com/watch?v=${videoId}`;
+}
+function formatDate(d){
+  const dt = new Date(d + "T00:00:00");
+  return dt.toLocaleDateString('zh-TW', { year:'numeric', month:'2-digit', day:'2-digit' });
+}
+
+/* ---------------------------------------------------------
+   表列檢視
+--------------------------------------------------------- */
+const logList = document.getElementById('logList');
+const emptyState = document.getElementById('emptyState');
+const searchInput = document.getElementById('searchInput');
+const sortSelect = document.getElementById('sortSelect');
+
+function getFilteredSorted(){
+  const q = searchInput.value.trim().toLowerCase();
+  let list = videos.filter(v =>
+    v.title.toLowerCase().includes(q) ||
+    v.location.name.toLowerCase().includes(q) ||
+    v.location.city.toLowerCase().includes(q) ||
+    v.location.country.toLowerCase().includes(q)
+  );
+  const sortMode = sortSelect.value;
+  list.sort((a,b) => {
+    if(sortMode === 'date-desc') return b.date.localeCompare(a.date);
+    if(sortMode === 'date-asc') return a.date.localeCompare(b.date);
+    if(sortMode === 'location') return a.location.city.localeCompare(b.location.city, 'zh-Hant');
+    return 0;
+  });
+  return list;
+}
+
+function renderTable(){
+  const list = getFilteredSorted();
+  logList.innerHTML = '';
+  emptyState.style.display = list.length ? 'none' : 'block';
+  list.forEach(v => {
+    const row = document.createElement('a');
+    row.className = 'log-row';
+    row.href = ytUrl(v.videoId);
+    row.target = '_blank';
+    row.rel = 'noopener';
+    row.innerHTML = `
+      <img class="thumb" src="${thumbUrl(v.videoId)}" alt="${v.title}" loading="lazy">
+      <div class="log-main">
+        <div class="eyebrow-row">${formatDate(v.date)}<span class="sep">·</span>${v.location.name}, ${v.location.city}</div>
+        <div class="log-title">${v.title}</div>
+      </div>
+      <span class="tag-pill">${v.location.country}</span>
+    `;
+    logList.appendChild(row);
+  });
+}
+
+/* ---------------------------------------------------------
+   地圖檢視
+--------------------------------------------------------- */
+let map, markersLayer, mapInitialized = false;
+
+function initMap(){
+  if(mapInitialized) return;
+  map = L.map('map', { scrollWheelZoom: true }).setView([25, 20], 2);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 18
+  }).addTo(map);
+  markersLayer = L.layerGroup().addTo(map);
+  mapInitialized = true;
+  renderMarkers();
+  setTimeout(() => map.invalidateSize(), 100);
+}
+
+function stampIcon(){
+  return L.divIcon({
+    className: '',
+    html: '<div class="stamp-marker"></div>',
+    iconSize: [30,30],
+    iconAnchor: [15,15],
+    popupAnchor: [0,-15]
+  });
+}
+
+function renderMarkers(){
+  markersLayer.clearLayers();
+  const list = getFilteredSorted();
+  list.forEach(v => {
+    const marker = L.marker([v.location.lat, v.location.lng], { icon: stampIcon() });
+    marker.bindPopup(`
+      <div class="postcard">
+        <img src="${thumbUrl(v.videoId)}" alt="${v.title}">
+        <div class="pc-eyebrow">${formatDate(v.date)} · ${v.location.name}</div>
+        <div class="pc-title">${v.title}</div>
+        <a class="pc-link" href="${ytUrl(v.videoId)}" target="_blank" rel="noopener">觀看影片 ↗</a>
+      </div>
+    `);
+    marker.addTo(markersLayer);
+  });
+}
+
+/* ---------------------------------------------------------
+   視圖切換
+--------------------------------------------------------- */
+const btnTable = document.getElementById('btnTable');
+const btnMap = document.getElementById('btnMap');
+const tableView = document.getElementById('tableView');
+const mapView = document.getElementById('mapView');
+
+function showTable(){
+  btnTable.classList.add('active');
+  btnMap.classList.remove('active');
+  tableView.style.display = 'block';
+  mapView.style.display = 'none';
+}
+function showMap(){
+  btnMap.classList.add('active');
+  btnTable.classList.remove('active');
+  mapView.style.display = 'block';
+  tableView.style.display = 'none';
+  initMap();
+  setTimeout(() => map && map.invalidateSize(), 50);
+}
+
+btnTable.addEventListener('click', showTable);
+btnMap.addEventListener('click', showMap);
+searchInput.addEventListener('input', () => { renderTable(); if(mapInitialized) renderMarkers(); });
+sortSelect.addEventListener('change', () => { renderTable(); if(mapInitialized) renderMarkers(); });
+
+/* 初始渲染 */
+showTable();
+loadData();
+</script>
+</body>
+</html>

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>後台管理 · Vlog Atlas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #1B2A3D;
+    --paper: #EDE6D6;
+    --paper-2: #E2D9C4;
+    --brass: #B8863E;
+    --stamp-red: #A63D40;
+    --line: rgba(27,42,61,0.18);
+    --text: #22201B;
+    --text-soft: #5b5648;
+    --ok: #4C7A5E;
+  }
+  *{ box-sizing: border-box; }
+  body{
+    margin:0;
+    background: var(--paper);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+  }
+  header{
+    background: var(--ink);
+    color: var(--paper);
+    padding: 26px 32px 22px;
+    border-bottom: 4px solid var(--brass);
+  }
+  header .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-bottom: 6px;
+  }
+  header h1{
+    font-family:'Fraunces', serif;
+    font-weight: 700;
+    font-size: clamp(24px, 3.4vw, 34px);
+    margin: 0 0 4px;
+  }
+  header p{ margin:0; color: rgba(237,230,214,0.7); font-size: 13.5px; }
+  header a{ color: var(--brass); }
+
+  main{
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 28px 32px 70px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+
+  .panel{
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 22px 24px;
+    box-shadow: 0 4px 14px rgba(27,42,61,0.06);
+  }
+  .panel h2{
+    font-family:'Fraunces', serif;
+    font-size: 17px;
+    margin: 0 0 4px;
+    display:flex;
+    align-items:center;
+    gap: 8px;
+  }
+  .panel h2 .num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--brass);
+    border: 1px solid var(--brass);
+    border-radius: 50%;
+    width: 20px; height:20px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .panel .hint{ font-size: 12.5px; color: var(--text-soft); margin: 0 0 16px; }
+
+  .file-row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  input[type=file]{ font-size: 13px; }
+
+  .form-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 16px;
+  }
+  .form-grid .full{ grid-column: 1 / -1; }
+  label{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    margin-bottom: 5px;
+  }
+  input[type=text], input[type=date], input[type=number]{
+    width: 100%;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--paper);
+    color: var(--text);
+  }
+  .geo-row{ display:flex; gap: 10px; }
+  .geo-row > div{ flex:1; }
+
+  button{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    cursor: pointer;
+  }
+  .btn-primary{ background: var(--ink); color: var(--paper); }
+  .btn-secondary{ background: var(--paper-2); color: var(--ink); border: 1px solid var(--line); }
+  .btn-ghost{ background: transparent; color: var(--stamp-red); border: 1px solid var(--stamp-red); }
+  .btn-row{ display:flex; gap: 10px; margin-top: 16px; flex-wrap:wrap; }
+  #geoStatus{ font-size: 11.5px; color: var(--text-soft); margin-top: 6px; font-family:'IBM Plex Mono', monospace; }
+
+  table{ width: 100%; border-collapse: collapse; margin-top: 4px;}
+  th, td{
+    text-align:left;
+    font-size: 13px;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-soft);
+  }
+  td.thumb-cell img{ width: 70px; border-radius: 4px; display:block; }
+  td .row-actions button{ padding: 5px 10px; font-size: 10.5px; margin-right: 4px;}
+  .empty-row td{ text-align:center; color: var(--text-soft); font-family:'IBM Plex Mono', monospace; padding: 24px 0; }
+
+  .toast{
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    opacity:0;
+    pointer-events:none;
+    transition: opacity 0.25s ease;
+  }
+  .toast.show{ opacity:1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Editor</div>
+  <h1>後台管理 Admin</h1>
+  <p>編輯完成後記得按「匯出 data.json」，並取代 <a href="./index.html">index.html</a> 同資料夾中的 data.json 檔案。</p>
+</header>
+
+<main>
+
+  <div class="panel">
+    <h2><span class="num">1</span>載入現有資料</h2>
+    <p class="hint">選擇目前的 data.json 檔案，把既有影片載入下方清單繼續編輯（若是第一次使用可略過此步）。</p>
+    <div class="file-row">
+      <input type="file" id="fileInput" accept="application/json">
+      <button class="btn-secondary" id="clearAllBtn">清空清單</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="num">2</span>新增 / 編輯影片</h2>
+    <p class="hint">貼上完整 YouTube 網址或影片 ID 即可，地點座標可手動輸入，或按「查詢座標」自動帶入（需連線）。</p>
+    <form id="videoForm">
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <div class="full">
+          <label>YouTube 網址或影片 ID</label>
+          <input type="text" id="f_video" placeholder="https://www.youtube.com/watch?v=XXXXXXXXXXX" required>
+        </div>
+        <div class="full">
+          <label>標題</label>
+          <input type="text" id="f_title" placeholder="東京自由行 Day 1 — 淺草寺" required>
+        </div>
+        <div>
+          <label>日期</label>
+          <input type="date" id="f_date" required>
+        </div>
+        <div>
+          <label>標籤（逗號分隔）</label>
+          <input type="text" id="f_tags" placeholder="日本, 東京">
+        </div>
+        <div>
+          <label>地點名稱</label>
+          <input type="text" id="f_place" placeholder="淺草寺" required>
+        </div>
+        <div>
+          <label>城市</label>
+          <input type="text" id="f_city" placeholder="東京">
+        </div>
+        <div>
+          <label>國家</label>
+          <input type="text" id="f_country" placeholder="日本">
+        </div>
+        <div>
+          <div class="geo-row">
+            <div>
+              <label>緯度 Lat</label>
+              <input type="number" step="any" id="f_lat" required>
+            </div>
+            <div>
+              <label>經度 Lng</label>
+              <input type="number" step="any" id="f_lng" required>
+            </div>
+          </div>
+        </div>
+        <div class="full">
+          <button type="button" class="btn-secondary" id="geoBtn">📍 依地點名稱查詢座標</button>
+          <div id="geoStatus"></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="btn-primary" id="submitBtn">加入清單</button>
+        <button type="button" class="btn-secondary" id="resetFormBtn">清空表單</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2><span class="num">3</span>目前清單（<span id="countLabel">0</span> 支）</h2>
+    <p class="hint">確認無誤後匯出成 data.json，取代網站資料夾中的舊檔即可上線。</p>
+    <table>
+      <thead>
+        <tr><th>縮圖</th><th>標題 / 地點</th><th>日期</th><th>操作</th></tr>
+      </thead>
+      <tbody id="listBody"></tbody>
+    </table>
+    <div class="btn-row">
+      <button class="btn-primary" id="exportBtn">⬇ 匯出 data.json</button>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let videos = [];
+let counter = 1;
+
+const $ = (id) => document.getElementById(id);
+
+function toast(msg){
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function nextId(){
+  return 'v' + String(counter++).padStart(3, '0');
+}
+
+function extractVideoId(input){
+  input = input.trim();
+  const patterns = [
+    /(?:v=|\/shorts\/|youtu\.be\/|\/embed\/)([A-Za-z0-9_-]{11})/,
+  ];
+  for(const p of patterns){
+    const m = input.match(p);
+    if(m) return m[1];
+  }
+  if(/^[A-Za-z0-9_-]{11}$/.test(input)) return input;
+  return input; // fallback：原樣存
+}
+
+function thumbUrl(videoId){
+  return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+}
+
+/* ---------------- 清單渲染 ---------------- */
+function renderList(){
+  const body = $('listBody');
+  $('countLabel').textContent = videos.length;
+  if(videos.length === 0){
+    body.innerHTML = `<tr class="empty-row"><td colspan="4">— 尚未新增任何影片 —</td></tr>`;
+    return;
+  }
+  body.innerHTML = videos.map((v, idx) => `
+    <tr>
+      <td class="thumb-cell"><img src="${thumbUrl(v.videoId)}" alt=""></td>
+      <td><strong>${v.title}</strong><br><span style="color:#5b5648;font-size:12px;">${v.location.name}, ${v.location.city}, ${v.location.country}</span></td>
+      <td>${v.date}</td>
+      <td class="row-actions">
+        <button class="btn-secondary" onclick="editRow(${idx})">編輯</button>
+        <button class="btn-ghost" onclick="deleteRow(${idx})">刪除</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function editRow(idx){
+  const v = videos[idx];
+  $('editId').value = v.id;
+  $('f_video').value = v.videoId;
+  $('f_title').value = v.title;
+  $('f_date').value = v.date;
+  $('f_tags').value = (v.tags || []).join(', ');
+  $('f_place').value = v.location.name;
+  $('f_city').value = v.location.city;
+  $('f_country').value = v.location.country;
+  $('f_lat').value = v.location.lat;
+  $('f_lng').value = v.location.lng;
+  $('submitBtn').textContent = '更新這筆紀錄';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function deleteRow(idx){
+  if(!confirm('確定刪除這筆紀錄？')) return;
+  videos.splice(idx, 1);
+  renderList();
+  toast('已刪除');
+}
+
+/* ---------------- 表單送出 ---------------- */
+$('videoForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const editId = $('editId').value;
+  const entry = {
+    id: editId || nextId(),
+    videoId: extractVideoId($('f_video').value),
+    title: $('f_title').value.trim(),
+    date: $('f_date').value,
+    location: {
+      name: $('f_place').value.trim(),
+      city: $('f_city').value.trim(),
+      country: $('f_country').value.trim(),
+      lat: parseFloat($('f_lat').value),
+      lng: parseFloat($('f_lng').value)
+    },
+    tags: $('f_tags').value.split(',').map(t => t.trim()).filter(Boolean)
+  };
+
+  if(editId){
+    const idx = videos.findIndex(v => v.id === editId);
+    if(idx >= 0) videos[idx] = entry;
+    toast('已更新');
+  }else{
+    videos.push(entry);
+    toast('已新增到清單');
+  }
+  resetForm();
+  renderList();
+});
+
+function resetForm(){
+  $('videoForm').reset();
+  $('editId').value = '';
+  $('submitBtn').textContent = '加入清單';
+  $('geoStatus').textContent = '';
+}
+$('resetFormBtn').addEventListener('click', resetForm);
+
+/* ---------------- 座標查詢（Nominatim，免費，需連線） ---------------- */
+$('geoBtn').addEventListener('click', async () => {
+  const query = [$('f_place').value, $('f_city').value, $('f_country').value].filter(Boolean).join(', ');
+  if(!query){ $('geoStatus').textContent = '請先輸入地點名稱'; return; }
+  $('geoStatus').textContent = '查詢中…';
+  try{
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`);
+    const data = await res.json();
+    if(data && data[0]){
+      $('f_lat').value = parseFloat(data[0].lat).toFixed(4);
+      $('f_lng').value = parseFloat(data[0].lon).toFixed(4);
+      $('geoStatus').textContent = `找到：${data[0].display_name}`;
+    }else{
+      $('geoStatus').textContent = '查無結果，請手動輸入座標';
+    }
+  }catch(err){
+    $('geoStatus').textContent = '查詢失敗（可能無網路連線），請手動輸入座標';
+  }
+});
+
+/* ---------------- 匯入既有 data.json ---------------- */
+$('fileInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt) => {
+    try{
+      const json = JSON.parse(evt.target.result);
+      videos = json.videos || [];
+      counter = videos.length + 1;
+      renderList();
+      toast(`已載入 ${videos.length} 筆紀錄`);
+    }catch(err){
+      toast('檔案格式錯誤，請確認是正確的 data.json');
+    }
+  };
+  reader.readAsText(file);
+});
+
+$('clearAllBtn').addEventListener('click', () => {
+  if(!confirm('確定清空目前清單？（尚未匯出的資料會遺失）')) return;
+  videos = [];
+  counter = 1;
+  renderList();
+});
+
+/* ---------------- 匯出 data.json ---------------- */
+$('exportBtn').addEventListener('click', () => {
+  if(videos.length === 0){ toast('清單是空的，先新增影片吧'); return; }
+  const blob = new Blob([JSON.stringify({ videos }, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'data.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('已下載 data.json，記得取代舊檔');
+});
+
+renderList();
+</script>
+</body>
+</html>
